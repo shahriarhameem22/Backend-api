@@ -1,11 +1,10 @@
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.core.dependencies import get_current_user
 from app.database.dependencies import get_db
 from app.models.user import User
 from app.schemas.tasks import TaskCreate, TaskResponse, TaskUpdate
-from app.core.dependencies import get_current_user
 from app.services import tasks as task_service
 
 router = APIRouter()
@@ -16,7 +15,7 @@ router = APIRouter()
 def create_task(
     task: TaskCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     return task_service.create_task(db, task, current_user.id)
 
@@ -24,8 +23,7 @@ def create_task(
 # GET: Retrieve current user's tasks
 @router.get("/", response_model=list[TaskResponse])
 def get_tasks(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     return task_service.get_tasks(db, current_user.id)
 
@@ -35,15 +33,12 @@ def get_tasks(
 def get_task(
     task_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     task = task_service.get_task(db, task_id, current_user.id)
 
     if not task:
-        raise HTTPException(
-            status_code=404,
-            detail="Task not found"
-        )
+        raise HTTPException(status_code=404, detail="Task not found")
 
     return task
 
@@ -54,15 +49,12 @@ def update_task(
     task_id: int,
     task_data: TaskUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     task = task_service.get_task(db, task_id, current_user.id)
 
     if not task:
-        raise HTTPException(
-            status_code=404,
-            detail="Task not found"
-        )
+        raise HTTPException(status_code=404, detail="Task not found")
 
     return task_service.update_task(db, task, task_data)
 
@@ -72,17 +64,13 @@ def update_task(
 def delete_task(
     task_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     task = task_service.get_task(db, task_id, current_user.id)
 
     if not task:
-        raise HTTPException(
-            status_code=404,
-            detail="Task not found"
-        )
+        raise HTTPException(status_code=404, detail="Task not found")
 
     task_service.delete_task(db, task)
 
     return {"message": "Task deleted successfully"}
-

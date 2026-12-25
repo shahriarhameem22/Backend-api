@@ -1,7 +1,6 @@
-
 from typing import TYPE_CHECKING
 
-from sqlalchemy import String, ForeignKey
+from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
@@ -19,7 +18,4 @@ class Task(Base):
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
 
-    user: Mapped["User"] = relationship(
-        "User",
-        back_populates="tasks"
-    )
+    user: Mapped[User] = relationship("User", back_populates="tasks")
