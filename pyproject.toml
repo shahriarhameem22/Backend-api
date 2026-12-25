@@ -11,3 +11,8 @@ dependencies = [
     "pyjwt[crypto]==2.15.1",
     "sqlalchemy==2.1.10",
 ]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.8",
+]
